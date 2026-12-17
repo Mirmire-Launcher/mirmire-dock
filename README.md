@@ -60,7 +60,7 @@ From the [latest release](https://github.com/Mirmire-Launcher/mirmire-dock/relea
 | Linux on 64-bit Intel or AMD: Ubuntu 24.04 or Debian 13 or newer, and those based on them, such as Mint 22 | `Mirmire-Dock-…-Linux.deb` |
 
 On each handheld you need **Mirmire 1.6.15 or later** ([download](https://github.com/Mirmire-Launcher/mirmire/releases/latest)).
-Dock pairs with Mirmire 1.6.13 and 1.6.14 too, but can do less with them: device details, backups and updates need 1.6.15.
+Dock pairs with Mirmire 1.6.13 and 1.6.14 too, but can do less with them: device details, backups and Mirmire updates need 1.6.14, emulator updates from EmuHub 1.6.15, and setting up native ports 1.6.17.
 
 ### Opening it the first time
 
