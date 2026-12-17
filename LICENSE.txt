@@ -1,0 +1,72 @@
+Mirmire Dock Licence
+
+Copyright (c) 2026 Mirmire. All rights reserved.
+
+Mirmire Dock is free to download and use. It is not open source. This licence says what you may and may not do
+with it. By installing or using Mirmire Dock you agree to it.
+
+1. What you may do
+
+   You may install and use Mirmire Dock, free of charge, on as many computers as you like, at home or at work.
+
+   You may give other people copies of the installers exactly as they are published on Mirmire Dock's download
+   page, as long as you don't charge for them. Pointing people to the download page is better still: that is
+   where the newest version is.
+
+2. What you may not do
+
+   You may not sell Mirmire Dock, rent it out, or charge for it in any way, on its own or as part of something else.
+
+   You may not change it, or share a changed copy. You may not decompile or reverse engineer it, except as far as
+   the law where you live allows despite this licence.
+
+   You may not remove or change its copyright and licence notices, or pass it off as your own.
+
+3. Other people's work inside it
+
+   Mirmire Dock includes open-source software, each part under its own licence. Those licences, not this one,
+   apply to those parts. They are listed with their full texts in THIRD-PARTY-NOTICES.txt, which comes with Dock
+   and is shown in Settings > About.
+
+   The console icons, the photos of devices, and the covers, screenshots, game information and achievements that
+   Dock shows belong to their own authors, who are credited in Settings > About.
+
+4. Your games and files
+
+   Mirmire Dock doesn't come with any games or BIOS files. It works with the files you already have. Making sure
+   you have the right to have and use them is up to you.
+
+5. Your information
+
+   Mirmire Dock keeps your library, settings and passwords on your computer. Besides your own handhelds and
+   storage, it connects only to:
+
+   - GitHub, to look for a newer Dock (which can be turned off), to download Mirmire for a handheld, and for the
+     lists that tell which release each game is;
+   - Google, for Android's own tools, when you install Mirmire on a handheld over a USB cable;
+   - libretro-thumbnails and Steam, for covers and pictures of your games;
+   - ScreenScraper and RetroAchievements, when you sign in to them.
+
+   It sends them only what they need to answer, such as a game's name or checksum. It doesn't send anything about
+   you or your games anywhere else.
+
+6. No warranty
+
+   Mirmire Dock is provided "as is", without warranty of any kind, express or implied, including but not limited
+   to the warranties of merchantability, fitness for a particular purpose and non-infringement. You use it at
+   your own risk. Keep backups of anything you can't afford to lose.
+
+7. Limit of liability
+
+   To the fullest extent the law allows, the authors of Mirmire Dock are not liable for any claim, damages or
+   other liability, whether in contract, tort or otherwise, arising from, out of or in connection with Mirmire
+   Dock or its use, including lost data, saves or games.
+
+8. Ending
+
+   This licence ends by itself if you break it. You must then stop using Mirmire Dock and delete your copies.
+
+9. Changes
+
+   A later version of Mirmire Dock may come with a different licence. The licence that comes with a version is
+   the one that applies to it.

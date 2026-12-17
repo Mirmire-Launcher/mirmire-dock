@@ -53,7 +53,7 @@ From the [latest release](https://github.com/Mirmire-Launcher/mirmire-dock/relea
 |---|---|
 | macOS on Apple silicon (M1 or newer) | `Mirmire-Dock-…-macOS.dmg` |
 | Windows 10 or 11 | `Mirmire-Dock-…-Windows.msi` |
-| Linux on 64-bit Intel or AMD: Debian, Ubuntu, Mint, Pop!_OS… | `Mirmire-Dock-…-Linux.deb` |
+| Linux on 64-bit Intel or AMD: Ubuntu 24.04 or Debian 13 or newer, and those based on them, such as Mint 22 | `Mirmire-Dock-…-Linux.deb` |
 
 On each handheld you need **Mirmire 1.6.15 or later** ([download](https://github.com/Mirmire-Launcher/mirmire/releases/latest)).
 Dock pairs with Mirmire 1.6.13 and 1.6.14 too, but can do less with them: device details, backups and updates need 1.6.15.
@@ -78,7 +78,13 @@ needs the same library in Mirmire.
 
 Dock talks to your handhelds and your servers on your own network. Passwords stay in your system's own store
 (Keychain, Windows' protected storage, or your desktop's keyring), and a handheld never sends Dock its passwords.
-Artwork and achievements are looked up online only when you ask.
+Artwork and achievements are looked up online only when you ask. Once a day Dock asks GitHub whether there is a newer
+Dock; you can turn that off in **Settings › About**.
+
+## Licence
+
+Mirmire Dock is free to use, on as many computers as you like. It isn't open source: [LICENSE.txt](LICENSE.txt) says what
+you may do with it. The open-source software inside it is listed, with its licences, in Dock's **Settings › About**.
 
 ## Questions and problems
 
