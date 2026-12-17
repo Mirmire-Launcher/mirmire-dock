@@ -18,6 +18,8 @@ The desktop companion to <a href="https://github.com/Mirmire-Launcher/mirmire">M
 <p align="center">
   <a href="https://github.com/Mirmire-Launcher/mirmire-dock/releases/latest"><b>⬇ Download</b></a>
   &nbsp;·&nbsp;
+  <a href="https://mirmire-launcher.github.io/mirmire-dock/"><b>🌅 Website</b></a>
+  &nbsp;·&nbsp;
   <a href="https://github.com/Mirmire-Launcher/mirmire"><b>🎮 Mirmire</b></a>
 </p>
 

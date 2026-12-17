@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mirmire Dock: your retro library and handhelds, from your computer</title>
+  <meta name="description" content="Mirmire Dock is Mirmire's free companion for macOS, Windows and Linux. Choose what goes on each Android handheld, sync its saves and BIOS files, change its settings and keep it up to date, from your desk.">
+  <meta property="og:title" content="Mirmire Dock">
+  <meta property="og:description" content="Your retro library and your handhelds, from your computer. Free for macOS, Windows and Linux.">
+  <meta property="og:image" content="https://mirmire-launcher.github.io/mirmire-dock/images/library.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>document.documentElement.classList.add("js"); try { const t = localStorage.getItem("mirmire-site-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+  <link rel="icon" href="images/icon.png" type="image/png">
+  <style>
+    @font-face { font-family: Oxanium; src: url("fonts/oxanium_medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+    @font-face { font-family: Oxanium; src: url("fonts/oxanium_bold.ttf") format("truetype"); font-weight: 700 800; font-display: swap; }
+    /* Mirmire's dawn: blue night, gold, coral and rose. The same tokens as Mirmire's own site. */
+    :root {
+      --bg: #0B1326; --bg-2: #101B33; --panel: #142037; --panel-2: #19283F; --line: #25364F;
+      --ink: #FFF4E4; --ink-2: #C9D2E1; --ink-3: #8D9AB0;
+      --gold: #FFB84D; --pale: #FFD584; --coral: #FF795D; --rose: #F25967; --blue: #3D8BFF;
+      --accent-text: #FFB84D; --hair: #ffffff10; --ghost: #ffffff0d; --ghost-line: #ffffff22;
+      --hero-top: #16244A; --em-1: #FFD584; --em-2: #FF795D;
+      --shadow: #000a; --ridge-1: #2C2A57; --ridge-2: #17213F;
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --bg: #FBF7F1; --bg-2: #F4ECE0; --panel: #FFFFFF; --panel-2: #FFF8EE; --line: #E9DFD0;
+      --ink: #1A2238; --ink-2: #4A546E; --ink-3: #7B8397;
+      --accent-text: #B5630A; --hair: #1A223814; --ghost: #1A22380A; --ghost-line: #1A223826;
+      --hero-top: #FFE9CC; --em-1: #E08A00; --em-2: #E2483A;
+      --shadow: #6B4A1F40; --ridge-1: #F5C594; --ridge-2: #F4DEC4;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #FBF7F1; --bg-2: #F4ECE0; --panel: #FFFFFF; --panel-2: #FFF8EE; --line: #E9DFD0;
+        --ink: #1A2238; --ink-2: #4A546E; --ink-3: #7B8397;
+        --accent-text: #B5630A; --hair: #1A223814; --ghost: #1A22380A; --ghost-line: #1A223826;
+        --hero-top: #FFE9CC; --em-1: #E08A00; --em-2: #E2483A;
+        --shadow: #6B4A1F40; --ridge-1: #F5C594; --ridge-2: #F4DEC4;
+        color-scheme: light;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent-text); }
+    img { max-width: 100%; height: auto; display: block; }
+    h1, h2, h3, .brand { font-family: Oxanium, system-ui, sans-serif; letter-spacing: -.3px; text-wrap: balance; }
+    p { text-wrap: pretty; }
+    code { font-size: .9em; background: var(--ghost); border: 1px solid var(--hair); padding: 1px 6px; border-radius: 6px; }
+    :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; border-radius: 6px; }
+    .wrap { width: min(1180px, 100% - 40px); margin: 0 auto; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .i.solid { fill: currentColor; stroke: none; }
+
+    /* nav */
+    nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--hair); }
+    nav .wrap { display: flex; align-items: center; gap: 22px; height: 64px; }
+    .brand { display: flex; align-items: center; text-decoration: none; }
+    .brand img { height: 30px; width: auto; }
+    .logo-light { display: none; }
+    :root[data-theme="light"] .logo-dark { display: none; } :root[data-theme="light"] .logo-light { display: block; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .logo-dark { display: none; } :root:not([data-theme="dark"]) .logo-light { display: block; } }
+    nav .links { display: flex; gap: 4px; margin-left: auto; align-items: center; }
+    nav .links a:not(.btn) { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: 15px; padding: 8px 11px; border-radius: 10px; transition: color .15s, background .15s; }
+    nav .links a:not(.btn):hover { color: var(--ink); background: var(--ghost); }
+    nav .links .btn { margin-left: 8px; }
+    .mode { border: 1px solid var(--ghost-line); background: var(--ghost); color: var(--ink-2); width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; cursor: pointer; margin-left: 6px; font-size: 16px; }
+    .mode:hover { color: var(--ink); }
+    .mode .sun { display: none; }
+    :root[data-theme="light"] .mode .sun { display: block; } :root[data-theme="light"] .mode .moon { display: none; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .mode .sun { display: block; } :root:not([data-theme="dark"]) .mode .moon { display: none; } }
+
+    /* buttons */
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 14px; font-weight: 700; font-size: 16px; text-decoration: none; transition: transform .15s, box-shadow .15s, background .15s; white-space: nowrap; border: 0; cursor: pointer; font-family: inherit; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.primary { background: linear-gradient(135deg, var(--pale), var(--gold)); color: #241A11; box-shadow: 0 10px 30px #FFB84D40; }
+    .btn.primary:hover { box-shadow: 0 14px 36px #FFB84D5c; }
+    .btn.ghost { color: var(--ink); background: var(--ghost); border: 1px solid var(--ghost-line); }
+    .btn.small { padding: 9px 15px; font-size: 14px; border-radius: 11px; gap: 8px; }
+    .btn .i { font-size: 18px; }
+    .btn small { font-weight: 500; opacity: .75; font-size: 13px; }
+
+    /* hero: the sun comes up behind the computer's window, over three ridges */
+    .hero { position: relative; overflow: hidden; padding: 72px 0 0; text-align: center;
+      background: radial-gradient(1000px 520px at 50% 72%, #FF795D3a, transparent 62%), radial-gradient(700px 380px at 50% 60%, #FFB84D2a, transparent 65%), linear-gradient(180deg, var(--hero-top) 0%, var(--bg-2) 100%); }
+    .hero .copy { position: relative; z-index: 3; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px 6px 8px; border-radius: 999px; background: var(--ghost); border: 1px solid var(--ghost-line); color: var(--ink-2); font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 24px; }
+    .eyebrow b { background: linear-gradient(135deg, var(--pale), var(--gold)); color: #241A11; font-size: 12px; letter-spacing: .5px; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+    .hero h1 { font-size: clamp(44px, 6.4vw, 84px); line-height: 1.02; margin: 0 auto 20px; font-weight: 800; max-width: 15ch; }
+    .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--em-1), var(--em-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero .lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); margin: 0 auto 32px; max-width: 640px; }
+    .ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .hero .btn.ghost { background: color-mix(in srgb, var(--bg) 50%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; color: var(--ink-2); font-size: 14px; margin: 22px 0 0; padding: 0; list-style: none; }
+    .meta li { display: inline-flex; align-items: center; gap: 7px; }
+    .stage { position: relative; margin: 64px auto 0; width: min(1080px, 100%); z-index: 2; }
+    .sunrise { position: absolute; left: 50%; top: -6%; width: 54%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; z-index: 0;
+      background: linear-gradient(180deg, var(--pale) 0%, var(--gold) 34%, var(--coral) 72%, var(--rose) 100%);
+      box-shadow: 0 0 0 clamp(16px, 2.6vw, 38px) #FFB84D14, 0 0 0 clamp(38px, 6vw, 88px) #FFB84D0b, 0 0 160px 40px #FF795D55; }
+    .window { position: relative; z-index: 2; border-radius: 16px; overflow: hidden; box-shadow: 0 50px 120px -30px #000c, 0 0 0 1px #ffffff1f; transform: perspective(2200px) rotateX(7deg); transform-origin: 50% 100%; }
+    .window img { width: 100%; }
+    .ridges { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(110px, 16vw, 240px); z-index: 1; pointer-events: none; }
+    .ridges .r1 { fill: var(--ridge-1); } .ridges .r2 { fill: var(--ridge-2); } .ridges .r3 { fill: var(--bg); }
+    .hero-foot { position: relative; z-index: 3; height: clamp(40px, 6vw, 80px); background: linear-gradient(180deg, transparent, var(--bg)); margin-top: -40px; }
+
+    /* the band of systems */
+    .band { border-bottom: 1px solid var(--hair); }
+    .band .wrap { display: flex; flex-wrap: wrap; gap: 14px 32px; justify-content: center; align-items: center; padding: 26px 0 30px; color: var(--ink-2); font-weight: 600; }
+    .band span { display: inline-flex; align-items: center; gap: 9px; }
+    .band .i { font-size: 20px; color: var(--accent-text); }
+    .band .sep { width: 1px; height: 22px; background: var(--line); }
+
+    section { padding: clamp(72px, 9vw, 120px) 0; }
+    .kicker { display: inline-flex; align-items: center; gap: 10px; font-family: Oxanium, sans-serif; color: var(--accent-text); text-transform: uppercase; letter-spacing: 2px; font-size: 14px; font-weight: 700; margin: 0 0 12px; }
+    .kicker::before { content: ""; width: 22px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--gold), var(--coral)); }
+    h2 { font-size: clamp(32px, 4.2vw, 52px); line-height: 1.07; margin: 0 0 16px; }
+    .sub { color: var(--ink-2); font-size: 19px; max-width: 680px; margin: 0; }
+    .center { text-align: center; } .center .sub { margin: 0 auto; }
+
+    /* feature rows: words on one side, the window on the other */
+    .row { display: grid; grid-template-columns: .82fr 1.18fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+    .row + .row { margin-top: clamp(90px, 11vw, 150px); }
+    .row.flip { grid-template-columns: 1.18fr .82fr; }
+    .row.flip .words { order: 2; }
+    .words h3 { font-size: clamp(28px, 3vw, 38px); line-height: 1.1; margin: 0 0 14px; }
+    .words p { color: var(--ink-2); font-size: 18px; margin: 0 0 18px; }
+    .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .ticks li { display: flex; gap: 11px; color: var(--ink-2); font-size: 16px; }
+    .ticks .i { color: var(--accent-text); margin-top: 3px; }
+    .shot { border-radius: 14px; overflow: hidden; box-shadow: 0 34px 80px -34px var(--shadow), 0 0 0 1px var(--hair); cursor: zoom-in; background: #0B1326; }
+    .pair { position: relative; padding-bottom: 14%; }
+    .pair .shot:last-child { position: absolute; width: 62%; right: -4%; bottom: 0; box-shadow: 0 30px 70px -20px #000b, 0 0 0 1px #ffffff26; }
+    .pair .shot:first-child { width: 92%; }
+    .glow { position: relative; }
+    .glow::before { content: ""; position: absolute; inset: 8% 6% -6%; border-radius: 40%; background: radial-gradient(closest-side, #FF795D38, transparent); filter: blur(20px); z-index: -1; }
+
+    /* more, in cards */
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 48px; }
+    .card { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); border-radius: 18px; padding: 24px 24px 26px; }
+    .card .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #FFD58426, #FF795D26); color: var(--accent-text); margin-bottom: 16px; font-size: 22px; }
+    .card h3 { margin: 0 0 6px; font-size: 20px; }
+    .card p { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+    /* pairing */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 48px; counter-reset: step; }
+    .step { position: relative; padding: 26px 24px; border-radius: 18px; border: 1px dashed var(--ghost-line); }
+    .step::before { counter-increment: step; content: counter(step); font-family: Oxanium, sans-serif; font-weight: 800; font-size: 15px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--pale), var(--gold)); color: #241A11; margin-bottom: 16px; }
+    .step h3 { margin: 0 0 6px; font-size: 20px; }
+    .step p { margin: 0; color: var(--ink-2); font-size: 16px; }
+    .code { display: inline-flex; gap: 6px; margin-top: 14px; }
+    .code b { font-family: Oxanium, sans-serif; font-size: 22px; width: 34px; height: 42px; display: grid; place-items: center; border-radius: 9px; background: var(--ghost); border: 1px solid var(--ghost-line); }
+
+    /* download */
+    #download { background: linear-gradient(180deg, var(--bg), var(--bg-2)); border-top: 1px solid var(--hair); }
+    .oses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 48px; }
+    .os { display: flex; flex-direction: column; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 26px; transition: border-color .2s, box-shadow .2s; }
+    .os.mine { border-color: color-mix(in srgb, var(--gold) 70%, transparent); box-shadow: 0 0 0 4px #FFB84D1c, 0 24px 60px -30px #FFB84D55; }
+    .os .top { display: flex; align-items: center; gap: 14px; }
+    .os .top .i { font-size: 34px; color: var(--ink); }
+    .os h3 { margin: 0; font-size: 22px; }
+    .os .req { color: var(--ink-3); font-size: 14px; margin: 2px 0 0; }
+    .os .btn { justify-content: center; }
+    .os .file { color: var(--ink-3); font-size: 13px; text-align: center; margin: -4px 0 0; min-height: 1.4em; }
+    .os details { color: var(--ink-2); font-size: 14.5px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: auto; }
+    .os summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+    .os details p { margin: 8px 0 0; }
+    .needs { margin: 32px auto 0; max-width: 760px; text-align: center; color: var(--ink-2); font-size: 16px; }
+
+    footer { border-top: 1px solid var(--hair); padding: 40px 0 56px; color: var(--ink-3); font-size: 14px; }
+    footer .wrap { display: grid; gap: 18px; }
+    footer .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+    footer .top img { height: 26px; width: auto; margin-right: auto; }
+    footer a { color: var(--ink-2); text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+    footer .legal { font-size: 12.5px; line-height: 1.55; margin: 0; max-width: 980px; }
+
+    dialog { border: 0; padding: 0; background: transparent; max-width: min(1400px, 96vw); }
+    dialog::backdrop { background: #000c; backdrop-filter: blur(4px); }
+    dialog img { border-radius: 12px; max-height: 92vh; width: auto; }
+
+    .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+    .js .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .js .reveal { opacity: 1; transform: none; transition: none; } .window { transform: none; } .btn:hover { transform: none; } }
+
+    @media (max-width: 960px) {
+      .row, .row.flip { grid-template-columns: 1fr; }
+      .row.flip .words { order: 0; }
+      .cards, .steps, .oses { grid-template-columns: 1fr 1fr; }
+      .hide-md { display: none !important; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 28px); }
+      .cards, .steps, .oses { grid-template-columns: 1fr; }
+      nav .links a:not(.btn) { display: none; }
+      .hero { padding-top: 48px; }
+      .stage { margin-top: 44px; }
+      .band .sep { display: none; }
+      .pair { padding-bottom: 0; }
+      .pair .shot:first-child { width: 100%; }
+      .pair .shot:last-child { position: static; width: 100%; margin-top: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="b-apple" viewBox="0 0 24 24"><path d="M16.37 12.62c-.02-2.13 1.74-3.16 1.82-3.21-1-1.45-2.54-1.65-3.08-1.67-1.31-.13-2.56.77-3.22.77-.67 0-1.69-.75-2.78-.73-1.43.02-2.75.83-3.48 2.11-1.49 2.58-.38 6.4 1.07 8.49.71 1.02 1.55 2.17 2.65 2.13 1.07-.04 1.47-.69 2.76-.69 1.28 0 1.65.69 2.77.67 1.15-.02 1.87-1.04 2.57-2.07.81-1.18 1.14-2.33 1.16-2.39-.03-.01-2.22-.85-2.24-3.38zM14.25 6.36c.59-.71.98-1.7.87-2.69-.85.03-1.87.56-2.48 1.27-.54.63-1.02 1.64-.89 2.61.94.07 1.91-.48 2.5-1.19z"/></symbol>
+    <symbol id="b-windows" viewBox="0 0 24 24"><path d="M3 5.6l7.4-1v7.1H3zm0 12.8l7.4 1v-7H3zm8.3 1.1L21 21v-8.4h-9.7zm0-15L21 3v8.6h-9.7z"/></symbol>
+    <symbol id="b-linux" viewBox="0 0 24 24"><path d="M12.5 2c-2 0-3.2 1.7-3.2 4 0 1.2.2 2-.4 3.3-.7 1.4-2.6 3.6-2.9 6-.1.9 0 1.7.4 2.3-.6.6-1.6.8-1.8 1.6-.2.9.8 1.4 2.2 1.9 1.3.4 2 .9 2.8.9.9 0 1.4-.6 2.1-.6h1.4c.7 0 1.2.6 2.1.6.8 0 1.5-.5 2.8-.9 1.4-.5 2.4-1 2.2-1.9-.2-.8-1.2-1-1.8-1.6.4-.6.5-1.4.4-2.3-.3-2.4-2.2-4.6-2.9-6-.6-1.3-.4-2.1-.4-3.3 0-2.3-1.2-4-3.2-4zm-1.3 3.4c.4 0 .7.5.7 1.1 0 .6-.3 1.1-.7 1.1s-.7-.5-.7-1.1c0-.6.3-1.1.7-1.1zm2.6 0c.4 0 .7.5.7 1.1 0 .6-.3 1.1-.7 1.1s-.7-.5-.7-1.1c0-.6.3-1.1.7-1.1zm-1.3 2.9c.9 0 2 .6 2 1 0 .4-1.1 1.1-2 1.1s-2-.7-2-1.1c0-.4 1.1-1 2-1z"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14v1"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 14v4M8.5 21h7M10 18h4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01" stroke-width="2.6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01" stroke-width="2.8"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="5" rx="1.5"/><path d="M5 13v7h14v-7M12 8v12M12 8c-1.5-3-5-3.5-5-1.5S10 8 12 8zm0 0c1.5-3 5-3.5 5-1.5S14 8 12 8z"/></symbol>
+  </svg>
+
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="Mirmire Dock"><img class="logo-dark" src="images/horizontal-on-dark.svg" alt="Mirmire Dock" width="164" height="30"><img class="logo-light" src="images/horizontal-on-light.svg" alt="Mirmire Dock" width="164" height="30"></a>
+      <div class="links">
+        <a href="#features">Features</a>
+        <a href="#pairing">Pairing</a>
+        <a href="https://github.com/Mirmire-Launcher/mirmire" class="hide-md">Mirmire</a>
+        <a href="https://github.com/Mirmire-Launcher/mirmire-dock" aria-label="Mirmire Dock on GitHub" title="GitHub"><svg class="i solid"><use href="#i-github"/></svg></a>
+        <button class="mode" id="mode" aria-label="Switch light or dark mode" title="Light or dark mode"><svg class="i moon"><use href="#i-moon"/></svg><svg class="i sun"><use href="#i-sun"/></svg></button>
+        <a class="btn primary small" href="#download"><svg class="i"><use href="#i-download"/></svg>Download</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap copy">
+      <a class="eyebrow" href="https://github.com/Mirmire-Launcher/mirmire"><b>Beta</b>The companion to Mirmire, the retro launcher for Android</a>
+      <h1>Your handhelds, <em>from your desk.</em></h1>
+      <p class="lead">Mirmire Dock brings your game library to your computer and looks after every handheld that runs Mirmire: what's on it, its saves, its settings and its updates.</p>
+      <div class="ctas">
+        <a class="btn primary" id="hero-download" href="#download"><svg class="i"><use href="#i-download"/></svg><span>Download Mirmire Dock</span></a>
+        <a class="btn ghost" href="#features">See what it does<svg class="i"><use href="#i-arrow"/></svg></a>
+      </div>
+      <ul class="meta">
+        <li><svg class="i"><use href="#i-gift"/></svg>Free</li>
+        <li><svg class="i solid"><use href="#b-apple"/></svg>macOS</li>
+        <li><svg class="i solid"><use href="#b-windows"/></svg>Windows</li>
+        <li><svg class="i solid"><use href="#b-linux"/></svg>Linux</li>
+        <li><svg class="i"><use href="#i-shield"/></svg>No account</li>
+      </ul>
+    </div>
+    <div class="wrap">
+      <div class="stage">
+        <div class="sunrise"></div>
+        <div class="window"><img src="images/library.jpg" alt="Mirmire Dock's library: top-rated games with their art, each tagged with the handhelds it is on" width="1440" height="920"></div>
+      </div>
+    </div>
+    <svg class="ridges" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+      <path class="r1" d="M0 190L90 150L170 185L260 110L330 160L420 90L500 150L600 60L660 110L740 40L830 130L920 80L1010 150L1100 70L1180 140L1270 95L1350 150L1440 120V320H0Z"/>
+      <path class="r2" d="M0 250L120 200L220 240L340 170L450 230L560 180L680 240L800 160L900 220L1020 175L1130 235L1250 185L1340 230L1440 195V320H0Z"/>
+      <path class="r3" d="M0 300L160 262L300 290L460 250L620 288L780 255L940 292L1100 258L1260 290L1440 262V320H0Z"/>
+    </svg>
+  </header>
+
+  <div class="band">
+    <div class="wrap">
+      <span><svg class="i"><use href="#i-server"/></svg>Your folders, a NAS or RomM</span>
+      <span class="sep"></span>
+      <span><svg class="i"><use href="#i-wifi"/></svg>Handhelds on your Wi-Fi</span>
+      <span class="sep"></span>
+      <span><svg class="i"><use href="#i-lock"/></svg>Everything stays on your network</span>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="row reveal">
+        <div class="words">
+          <p class="kicker">Your library</p>
+          <h3>Every game you own, on the big screen</h3>
+          <p>Point Dock at the same folders your handhelds play from, on this computer or a server. It shows them as Mirmire does: covers, details, versions and regions, one entry per game.</p>
+          <ul class="ticks">
+            <li><svg class="i"><use href="#i-check"/></svg>Each game tagged with the handhelds it's on</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Sort by rating, year, size or console; filter and search</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Never moves, renames or deletes anything in your library</li>
+          </ul>
+        </div>
+        <div class="glow"><img class="shot" src="images/consoles.jpg" alt="The consoles in the library, each with how many games it has" width="1440" height="920" loading="lazy"></div>
+      </div>
+
+      <div class="row flip reveal">
+        <div class="words">
+          <p class="kicker">Each handheld</p>
+          <h3>Know every device at a glance</h3>
+          <p>Its photo, battery and hardware, and what fills its storage. Open Tools to watch its processor, graphics, memory and temperature live, and free up space with a click.</p>
+          <ul class="ticks">
+            <li><svg class="i"><use href="#i-check"/></svg>Switch on the consoles and collections it should have, then Sync</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Drag games or a collection onto a device</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Dock asks before anything is removed</li>
+          </ul>
+        </div>
+        <div class="pair glow"><img class="shot" src="images/device.jpg" alt="A Retroid Pocket 5's page: its photo, battery, hardware and what fills its storage" width="1440" height="920" loading="lazy"><img class="shot" src="images/tools.jpg" alt="The handheld's processor, graphics, memory, storage, temperature and battery, live" width="1440" height="920" loading="lazy"></div>
+      </div>
+
+      <div class="row reveal">
+        <div class="words">
+          <p class="kicker">Settings</p>
+          <h3>Set it up from a real keyboard</h3>
+          <p>Change Mirmire's settings on a handheld, and its emulators' and RetroArch's for each console, without squinting at a five-inch screen. Tools shows what Mirmire recommends for RetroArch on that device, and what differs.</p>
+          <ul class="ticks">
+            <li><svg class="i"><use href="#i-check"/></svg>Mirmire, its emulators and RetroArch, one tab each</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Updates Mirmire, and emulators from EmuHub</li>
+            <li><svg class="i"><use href="#i-check"/></svg>The handheld confirms anything it installs</li>
+          </ul>
+        </div>
+        <div class="glow"><img class="shot" src="images/settings.jpg" alt="Mirmire's settings on the handheld, with tabs for Mirmire, its emulators and RetroArch" width="1440" height="920" loading="lazy"></div>
+      </div>
+
+      <div class="row flip reveal">
+        <div class="words">
+          <p class="kicker">Saves and backups</p>
+          <h3>Your progress, kept safe</h3>
+          <p>Back up a device's saves and states, sync saves and BIOS files with your storage, and choose which save to keep when two differ. Back up a handheld's whole setup and put it on another.</p>
+          <ul class="ticks">
+            <li><svg class="i"><use href="#i-check"/></svg>Backups grouped by device, newest first</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Restoring asks on the handheld first</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Passwords and keys are never in a backup</li>
+          </ul>
+        </div>
+        <div class="pair glow"><img class="shot" src="images/backups.jpg" alt="Backups of Mirmire's settings, grouped by handheld, each ready to restore" width="1440" height="920" loading="lazy"><img class="shot" src="images/saves.jpg" alt="Saves from every device, with their states and earlier versions" width="1440" height="920" loading="lazy"></div>
+      </div>
+
+      <div class="center reveal" style="margin-top: clamp(100px, 12vw, 160px)">
+        <p class="kicker">And more</p>
+        <h2>Everything a handheld needs</h2>
+      </div>
+      <div class="cards reveal">
+        <div class="card"><div class="ic"><svg class="i"><use href="#i-qr"/></svg></div><h3>A new device in minutes</h3><p>Scan a code on the handheld to get Mirmire, or install it over a USB cable.</p></div>
+        <div class="card"><div class="ic"><svg class="i"><use href="#i-stack"/></svg></div><h3>Collections</h3><p>Your own, and smart ones that fill themselves: top rated, most played, never played, or your own rules.</p></div>
+        <div class="card"><div class="ic"><svg class="i"><use href="#i-trophy"/></svg></div><h3>Achievements</h3><p>What you unlocked lately on RetroAchievements, and which games have achievements.</p></div>
+        <div class="card"><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><h3>BIOS check</h3><p>Every console's BIOS files, checked against known good copies, and what's missing.</p></div>
+        <div class="card"><div class="ic"><svg class="i"><use href="#i-download"/></svg></div><h3>Keeps itself up to date</h3><p>Dock checks once a day for a newer Dock and installs it when you say so.</p></div>
+        <div class="card"><div class="ic"><svg class="i"><use href="#i-lock"/></svg></div><h3>Private by design</h3><p>No account. Passwords stay in your system's keychain, and a handheld never sends Dock its passwords.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pairing" style="padding-top:0">
+    <div class="wrap">
+      <div class="center reveal">
+        <p class="kicker">Pairing</p>
+        <h2>Pair once. Then just open it.</h2>
+        <p class="sub">Dock finds handhelds running Mirmire on the same Wi-Fi. A six-digit code makes sure it's yours.</p>
+      </div>
+      <div class="steps reveal">
+        <div class="step"><h3>Open Mirmire</h3><p>On the handheld, with Mirmire 1.6.15 or later, on the same network as your computer.</p></div>
+        <div class="step"><h3>Pair a Device…</h3><p>In Dock, pick the handheld. Mirmire shows the code, and what Dock will be able to do there.</p><div class="code" aria-hidden="true"><b>4</b><b>8</b><b>2</b><b>9</b><b>1</b><b>6</b></div></div>
+        <div class="step"><h3>Accept</h3><p>If both show the same code. From then on, Dock connects whenever Mirmire is open. Forget it any time on either side.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="center reveal">
+        <p class="kicker">Download</p>
+        <h2>Free, for your computer</h2>
+        <p class="sub" id="version-line">The latest version, from GitHub.</p>
+      </div>
+      <div class="oses reveal">
+        <div class="os" data-os="mac">
+          <div class="top"><svg class="i solid"><use href="#b-apple"/></svg><div><h3>macOS</h3><p class="req">Apple silicon (M1 or newer)</p></div></div>
+          <a class="btn primary" data-ext=".dmg" href="https://github.com/Mirmire-Launcher/mirmire-dock/releases"><svg class="i"><use href="#i-download"/></svg>Download .dmg</a>
+          <p class="file"></p>
+          <details><summary>Opening it the first time</summary><p>Drag Mirmire Dock to Applications and open it. When macOS says it can't check the app, choose Done, then <b>System Settings › Privacy &amp; Security › Open Anyway</b>. Allow it to find devices on your local network.</p></details>
+        </div>
+        <div class="os" data-os="windows">
+          <div class="top"><svg class="i solid"><use href="#b-windows"/></svg><div><h3>Windows</h3><p class="req">Windows 10 or 11, 64-bit</p></div></div>
+          <a class="btn primary" data-ext=".msi" href="https://github.com/Mirmire-Launcher/mirmire-dock/releases"><svg class="i"><use href="#i-download"/></svg>Download .msi</a>
+          <p class="file"></p>
+          <details><summary>Opening it the first time</summary><p>When <i>Windows protected your PC</i> appears, choose <b>More info</b>, then <b>Run anyway</b>. Dock isn't signed yet.</p></details>
+        </div>
+        <div class="os" data-os="linux">
+          <div class="top"><svg class="i solid"><use href="#b-linux"/></svg><div><h3>Linux</h3><p class="req">Ubuntu 24.04, Debian 13 or newer, 64-bit</p></div></div>
+          <a class="btn primary" data-ext=".deb" href="https://github.com/Mirmire-Launcher/mirmire-dock/releases"><svg class="i"><use href="#i-download"/></svg>Download .deb</a>
+          <p class="file"></p>
+          <details><summary>Installing it</summary><p><code>sudo apt install ./Mirmire-Dock-*-Linux.deb</code>, then open Mirmire Dock from your apps, under Games.</p></details>
+        </div>
+      </div>
+      <p class="needs reveal">On each handheld you need <a href="https://github.com/Mirmire-Launcher/mirmire/releases/latest">Mirmire 1.6.15 or later</a>. Dock pairs with 1.6.13 and 1.6.14 too, but can do less. <a href="https://github.com/Mirmire-Launcher/mirmire-dock/releases">All releases</a> · <a href="https://github.com/Mirmire-Launcher/mirmire-dock/blob/main/LICENSE.txt">Licence</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div class="top">
+        <img class="logo-dark" src="images/horizontal-on-dark.svg" alt="Mirmire Dock" width="142" height="26"><img class="logo-light" src="images/horizontal-on-light.svg" alt="Mirmire Dock" width="142" height="26">
+        <a href="https://mirmire-launcher.github.io/mirmire/">Mirmire</a>
+        <a href="https://github.com/Mirmire-Launcher/mirmire/blob/main/docs/GUIDE.md#mirmire-dock">Guide</a>
+        <a href="https://github.com/Mirmire-Launcher/mirmire-dock">GitHub</a>
+        <a href="https://github.com/Mirmire-Launcher/mirmire/issues">Report a problem</a>
+        <a href="https://github.com/Mirmire-Launcher/mirmire-dock/blob/main/LICENSE.txt">Licence</a>
+      </div>
+      <p class="legal">Mirmire Dock is free to use and not open source; the open-source software inside it is listed in its Settings › About. It doesn't include or provide any games, ROMs or BIOS files: use it with games you own and have the right to play. Games appear in the screenshots for illustration only, and their names, artwork and the console names belong to their respective owners. Artwork comes from the libretro thumbnails project and ScreenScraper. Mirmire is an independent project, not affiliated with or endorsed by any of these companies.</p>
+    </div>
+  </footer>
+
+  <dialog id="zoom" aria-label="Screenshot"><img alt=""></dialog>
+  <script>
+    document.getElementById("mode").addEventListener("click", () => {
+      const now = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      const next = now === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("mirmire-site-theme", next); } catch {}
+    });
+
+    const dlg = document.getElementById("zoom");
+    document.querySelectorAll(".shot, .window img").forEach((img) => img.addEventListener("click", () => {
+      dlg.querySelector("img").src = img.src; dlg.querySelector("img").alt = img.alt; dlg.showModal();
+    }));
+    dlg.addEventListener("click", () => dlg.close());
+
+    const reveals = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+      reveals.forEach((el) => io.observe(el));
+    } else reveals.forEach((el) => el.classList.add("in"));
+
+    // This computer's system, as far as the browser says: its card stands out and the hero button gets its file.
+    const ua = navigator.userAgent;
+    const mine = /Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? "mac" : /Windows/.test(ua) ? "windows" : /Linux/.test(ua) && !/Android/.test(ua) ? "linux" : null;
+    const names = { mac: "macOS", windows: "Windows", linux: "Linux" };
+    if (mine) {
+      document.querySelector(`.os[data-os="${mine}"]`).classList.add("mine");
+      document.querySelector("#hero-download span").textContent = `Download for ${names[mine]}`;
+    }
+
+    // The newest release, betas included, and its installers. Without an answer the buttons open the releases page.
+    const mb = (n) => `${Math.round(n / 1e6)} MB`;
+    fetch("https://api.github.com/repos/Mirmire-Launcher/mirmire-dock/releases?per_page=10")
+      .then((r) => r.ok ? r.json() : Promise.reject())
+      .then((all) => {
+        const rel = all.find((r) => !r.draft);
+        if (!rel) return;
+        const version = rel.tag_name.replace(/^v/, "");
+        document.getElementById("version-line").textContent = `Version ${version}${rel.prerelease ? ", a beta" : ""}, released ${new Date(rel.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}.`;
+        document.querySelectorAll(".os").forEach((card) => {
+          const link = card.querySelector("[data-ext]");
+          const asset = rel.assets.find((a) => a.name.toLowerCase().endsWith(link.dataset.ext));
+          if (!asset) return;
+          link.href = asset.browser_download_url;
+          card.querySelector(".file").textContent = `${asset.name} · ${mb(asset.size)}`;
+          if (card.dataset.os === mine) document.getElementById("hero-download").href = asset.browser_download_url;
+        });
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
