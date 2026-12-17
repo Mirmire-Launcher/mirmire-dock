@@ -21,6 +21,14 @@ The desktop companion to <a href="https://github.com/Mirmire-Launcher/mirmire">M
   <a href="https://github.com/Mirmire-Launcher/mirmire"><b>🎮 Mirmire</b></a>
 </p>
 
+![Mirmire Dock's library: Game Boy Advance games with their covers, each tagged with the handhelds it is on](screenshots/library.jpg)
+
+| A handheld at a glance | Live from the handheld |
+|:-:|:-:|
+| ![A Retroid Pocket 5's page: its photo, battery, hardware, and what fills its storage](screenshots/device.jpg) | ![The handheld's processor, graphics, memory, storage, temperature and battery, with ways to free up space](screenshots/tools.jpg) |
+| **Mirmire's settings, from your desk** | **Your consoles** |
+| ![Mirmire's settings on the handheld, with tabs for Mirmire, its emulators and RetroArch](screenshots/settings.jpg) | ![The consoles in the library, each with how many games it has](screenshots/consoles.jpg) |
+
 ## What it does
 
 | | |
